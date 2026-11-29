@@ -1316,7 +1316,7 @@ class mf_users
 
 		if($post_id > 0)
 		{
-			$url = get_permalink($post_id);
+			$url = esc_url(get_permalink($post_id));
 		}
 
 		return $url;
