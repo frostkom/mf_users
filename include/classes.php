@@ -733,10 +733,11 @@ class mf_users
 
 		check_admin_referer('inactivate_user');
 
-		if(current_user_can('edit_user', get_current_user_id()))
-		{
-			$user_id = check_var('user_id', 'int');
+		$user_id = check_var('user_id', 'int');
+		$current_user_id = get_current_user_id();
 
+		if($user_id > 0 && $user_id !== $current_user_id && current_user_can('edit_user', $user_id) && (!is_multisite() || !is_super_admin($user_id) || is_super_admin()))
+		{
 			if(is_multisite() && $wpdb->blogid > 1)
 			{
 				$wp_capabilities = "wp_".$wpdb->blogid."_capabilities";
