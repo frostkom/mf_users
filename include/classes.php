@@ -2,8 +2,8 @@
 
 class mf_users
 {
-	var $profile_fields;
-	var $footer_output;
+	public $profile_fields;
+	public $footer_output;
 
 	function __construct(){}
 
@@ -120,7 +120,7 @@ class mf_users
 
 			else
 			{
-				do_log(__FUNCTION__.": The user ".$user_id." could not be found in widget_user()");
+				do_log(__FUNCTION__.": The user ".$user_id." could not be found");
 			}
 		}
 
@@ -1391,137 +1391,5 @@ class mf_users
 
 		update_user_meta($user_id, 'meta_last_active', $user_timestamp);
 		update_user_meta($user_id, 'meta_last_logged_out', $user_timestamp);
-	}
-
-	function widgets_init()
-	{
-		if(wp_is_block_theme() == false)
-		{
-			register_widget('widget_user');
-		}
-	}
-}
-
-class widget_user extends WP_Widget
-{
-	var $widget_ops;
-	var $arr_default = array(
-		'user_heading' => "",
-		'user_ids' => [],
-	);
-
-	function __construct()
-	{
-		$this->widget_ops = array(
-			'classname' => 'user',
-			'description' => __("Display information about a user", 'lang_users'),
-		);
-
-		parent::__construct(str_replace("_", "-", $this->widget_ops['classname']).'-widget', __("User", 'lang_users'), $this->widget_ops);
-	}
-
-	function widget($args, $instance)
-	{
-		do_log(__CLASS__."->".__FUNCTION__."(): Add a block instead", 'publish', false);
-
-		extract($args);
-		$instance = wp_parse_args((array)$instance, $this->arr_default);
-
-		$user_amount = count($instance['user_ids']);
-
-		if($user_amount > 0)
-		{
-			if($user_amount > 1)
-			{
-				$date_week = (int) date("W"); //, strtotime("2019-01-01")
-				$date_weeks = 52; //date("w", strtotime(date("Y-12-31")))
-				$user_keys = ($user_amount - 1);
-
-				//$user_id_key = mt_rand(1, $user_keys);
-				//$user_id_key = ($user_keys >= $date_weeks ? ($user_keys % $date_weeks) : ($user_keys % $date_week));
-				$user_id_key = $date_week;
-
-				while($user_id_key > $user_keys)
-				{
-					$user_id_key -= $user_keys;
-				}
-
-				$user_id = $instance['user_ids'][$user_id_key];
-			}
-
-			else
-			{
-				$user_id = $instance['user_ids'][0];
-			}
-
-			$profile_name = get_user_info(array('id' => $user_id));
-
-			if($profile_name != '')
-			{
-				$profile_picture = get_the_author_meta('profile_picture', $user_id);
-				$profile_description = apply_filters('filter_profile_description', get_the_author_meta('description', $user_id), $user_id);
-
-				echo apply_filters('filter_before_widget', $before_widget);
-
-					if($instance['user_heading'] != '')
-					{
-						$instance['user_heading'] = apply_filters('widget_title', $instance['user_heading'], $instance, $this->id_base);
-
-						echo $before_title
-							.$instance['user_heading']
-						.$after_title;
-					}
-
-					echo "<div>" // class='section'
-						."<h4>".$profile_name."</h4>";
-
-						if($profile_picture != '')
-						{
-							echo "<div class='image'><img src='".$profile_picture."'></div>";
-						}
-
-						echo "<div>"
-							.apply_filters('the_content', $profile_description)
-						."</div>"
-					."</div>"
-				.$after_widget;
-			}
-
-			else
-			{
-				do_log(__FUNCTION__.": The user ".$user_id." could not be found in widget_user()");
-			}
-		}
-	}
-
-	function update($new_instance, $old_instance)
-	{
-		$instance = $old_instance;
-		$new_instance = wp_parse_args((array)$new_instance, $this->arr_default);
-
-		$instance['user_heading'] = sanitize_text_field($new_instance['user_heading']);
-		$instance['user_ids'] = is_array($new_instance['user_ids']) ? $new_instance['user_ids'] : [];
-
-		return $instance;
-	}
-
-	/*function filter_user_info_callback($data, $user, $arr_data)
-	{
-		if(get_the_author_meta('description', $user->ID) != '')
-		{
-			$arr_data[$user->ID] = $user->display_name;
-		}
-
-		return $arr_data;
-	}*/
-
-	function form($instance)
-	{
-		$instance = wp_parse_args((array)$instance, $this->arr_default);
-
-		echo "<div class='mf_form'>"
-			.show_textfield(array('name' => $this->get_field_name('user_heading'), 'text' => __("Heading", 'lang_users'), 'value' => $instance['user_heading'], 'xtra' => " id='".$this->widget_ops['classname']."-title'"))
-			//.show_select(array('data' => get_users_for_select(array('callback' => array($this, 'filter_user_info_callback'))), 'name' => $this->get_field_name('user_ids')."[]", 'text' => __("Users", 'lang_users'), 'value' => $instance['user_ids']))
-		."</div>";
 	}
 }
